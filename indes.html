@@ -1,0 +1,1713 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chiến Binh Dẫn Nước — Sổ Tay & Mô Phỏng Tương Tác (Bản Tự Chế Của Học Sinh)</title>
+  <!-- Tailwind CSS qua CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f0f9ff;
+      color: #0f172a;
+    }
+    /* Tùy chỉnh thanh cuộn gọn gàng */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #e0f2fe;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #38bdf8;
+      border-radius: 9999px;
+    }
+    .tab-btn {
+      transition: all 0.2s ease;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.35);
+    }
+    .mech-btn {
+      transition: all 0.2s ease;
+    }
+    .mech-btn.active {
+      border-color: #0284c7;
+      background-color: #e0f2fe;
+      box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.25);
+    }
+    .mech-btn.active-danger {
+      border-color: #dc2626;
+      background-color: #fef2f2;
+      box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.25);
+    }
+    /* Hiệu ứng nhấp nháy nhẹ cho cảnh báo */
+    @keyframes pulseSoft {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.7; }
+    }
+    .animate-pulse-soft {
+      animation: pulseSoft 2s infinite;
+    }
+    /* Canvas responsive container */
+    #simCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border-radius: 0.75rem;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ==================== TOP DISCLAIMER BANNER (CÓ THỂ THU GỌN) ==================== -->
+  <div id="topDisclaimerBanner" class="bg-amber-50 border-b-2 border-amber-300 text-amber-950 transition-all">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div class="flex items-start sm:items-center gap-2 text-xs sm:text-sm">
+          <span class="text-base shrink-0">⚠️</span>
+          <p class="leading-snug">
+            <b class="text-amber-900">Lưu ý cực mạnh:</b> Web này là <b>dự án cá nhân do học sinh tự tìm hiểu & code</b> để minh họa cho đội nhóm — <b>KHÔNG PHẢI</b> sản phẩm của BTC hay Tổ Vật Lý! Xem tham khảo cho vui, thấy sai cứ mạnh dạn phản biện nha =))
+          </p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button onclick="openDisclaimerModal()" class="px-3 py-1 rounded-lg bg-amber-400 hover:bg-amber-500 text-slate-900 font-extrabold text-xs shadow-sm transition">
+            📜 Đọc kỹ trước khi tin =)
+          </button>
+          <button onclick="toggleBanner()" id="btnToggleBanner" class="px-2.5 py-1 rounded-lg bg-amber-200/80 hover:bg-amber-300 text-amber-900 font-bold text-xs transition" title="Thu gọn thông báo">
+            Thu gọn ✕
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- Thanh nhỏ khi banner đã thu gọn -->
+  <div id="collapsedDisclaimerBar" class="hidden bg-amber-100 border-b border-amber-300 text-amber-900 text-xs py-1.5 px-4 text-center">
+    <span>⚠️ Bản tự chế của học sinh (Không thuộc BTC) — </span>
+    <button onclick="toggleBanner()" class="underline font-bold hover:text-amber-700">Mở lại lưu ý</button>
+    <span> | </span>
+    <button onclick="openDisclaimerModal()" class="underline font-bold hover:text-amber-700">Đọc kỹ trước khi tin =)</button>
+  </div>
+
+  <!-- ==================== HEADER ==================== -->
+  <header class="bg-gradient-to-r from-sky-700 via-blue-700 to-cyan-700 text-white shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <!-- Biểu tượng giọt nước & bánh răng SVG -->
+          <div class="w-12 h-12 rounded-2xl bg-white/15 backdrop-blur-sm flex items-center justify-center shrink-0 border border-white/25 shadow-inner">
+            <svg class="w-7 h-7 text-cyan-200" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2 mb-0.5">
+              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-900 text-[11px] font-black uppercase tracking-wide shadow-sm">
+                🛠️ Bản Tự Chế Của Học Sinh • Không Thuộc BTC
+              </span>
+            </div>
+            <h1 class="text-xl sm:text-2xl md:text-3xl font-black tracking-tight">
+              CHIẾN BINH DẪN NƯỚC
+            </h1>
+            <p class="text-xs text-cyan-100/90">
+              Sổ tay & mô phỏng tương tác tham khảo cho đội nhóm (dựa trên thể lệ ngoại khóa Tổ Vật Lý NHH)
+            </p>
+          </div>
+        </div>
+        <div class="text-xs sm:text-sm bg-white/10 backdrop-blur-sm border border-white/20 rounded-xl px-4 py-2.5">
+          <span class="font-bold text-amber-300">Mục tiêu:</span> Đưa nhiều nước nhất lên cao <span class="font-bold">0,6m</span> trong <span class="font-bold">5 phút</span> với hao hụt ít nhất chỉ bằng <span class="font-bold">2 pin AA</span>!
+        </div>
+      </div>
+
+      <!-- Thanh thông số cốt lõi -->
+      <div class="mt-4 flex flex-wrap gap-2 text-xs sm:text-sm font-semibold">
+        <span class="inline-flex items-center gap-1.5 bg-white/15 px-3 py-1.5 rounded-full border border-white/20">
+          ⏱️ 5 phút lắp đặt
+        </span>
+        <span class="inline-flex items-center gap-1.5 bg-white/15 px-3 py-1.5 rounded-full border border-white/20">
+          🚀 5 phút chạy
+        </span>
+        <span class="inline-flex items-center gap-1.5 bg-white/15 px-3 py-1.5 rounded-full border border-white/20">
+          📏 Độ cao 0,6 m
+        </span>
+        <span class="inline-flex items-center gap-1.5 bg-white/15 px-3 py-1.5 rounded-full border border-white/20">
+          🔋 2 Pin AA (3V)
+        </span>
+        <span class="inline-flex items-center gap-1.5 bg-white/15 px-3 py-1.5 rounded-full border border-white/20">
+          💧 10 Lít nước
+        </span>
+        <span class="inline-flex items-center gap-1.5 bg-amber-400 text-slate-900 px-3 py-1.5 rounded-full shadow-sm">
+          📅 Hạn ĐK: 14/01/2027
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== NAVIGATION TABS ==================== -->
+  <nav class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-sky-100 shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-2">
+        <button onclick="switchTab('tab1')" id="btn-tab1" class="tab-btn active px-3 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 border border-transparent hover:bg-sky-50">
+          <span>🎬</span> <span>1. Mô Phỏng Nâng vs Hút</span>
+        </button>
+        <button onclick="switchTab('tab2')" id="btn-tab2" class="tab-btn px-3 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 text-slate-600 border border-slate-200 hover:bg-sky-50">
+          <span>🛒</span> <span>2. Mua Gì & Sơ Đồ Mạch</span>
+        </button>
+        <button onclick="switchTab('tab3')" id="btn-tab3" class="tab-btn px-3 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 text-slate-600 border border-slate-200 hover:bg-sky-50">
+          <span>📊</span> <span>3. Tính Điểm & Chiến Thuật</span>
+        </button>
+        <button onclick="switchTab('tab4')" id="btn-tab4" class="tab-btn px-3 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 text-slate-600 border border-slate-200 hover:bg-sky-50">
+          <span>📋</span> <span>4. Quy Trình & Lỗi Tử Thần</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-6">
+
+    <!-- ============================================================ -->
+    <!-- TAB 1: MÔ PHỎNG ANIMATION NÂNG/ĐẨY vs HÚT                     -->
+    <!-- ============================================================ -->
+    <section id="tab1" class="tab-panel space-y-5">
+      <!-- Chọn 4 cơ cấu -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-sky-100">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+          <h2 class="text-base sm:text-lg font-extrabold text-slate-800 flex items-center gap-2">
+            <span>⚙️</span> Chọn Cơ Cấu Để Xem Mô Phỏng Trực Tiếp
+          </h2>
+          <span class="text-xs font-medium text-slate-500">Bấm vào từng cơ cấu để so sánh cơ chế hoạt động</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <button onclick="selectMechanism('rope')" id="mech-rope" class="mech-btn active text-left p-3 rounded-xl border-2 border-slate-200 hover:border-sky-400">
+            <div class="flex items-center justify-between mb-1">
+              <span class="font-extrabold text-sm text-slate-800">1. Bơm Dây / Đĩa</span>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">HỢP LỆ ✅</span>
+            </div>
+            <p class="text-xs text-slate-600">Khuyên dùng #1 • Kín nước, ít văng, H cao</p>
+          </button>
+
+          <button onclick="selectMechanism('bucket')" id="mech-bucket" class="mech-btn text-left p-3 rounded-xl border-2 border-slate-200 hover:border-sky-400">
+            <div class="flex items-center justify-between mb-1">
+              <span class="font-extrabold text-sm text-slate-800">2. Băng Tải Gàu Múc</span>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">HỢP LỆ ✅</span>
+            </div>
+            <p class="text-xs text-slate-600">Dễ làm nhất • Trực quan, dễ tái chế</p>
+          </button>
+
+          <button onclick="selectMechanism('screw')" id="mech-screw" class="mech-btn text-left p-3 rounded-xl border-2 border-slate-200 hover:border-sky-400">
+            <div class="flex items-center justify-between mb-1">
+              <span class="font-extrabold text-sm text-slate-800">3. Trục Vít Archimedes</span>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">HỢP LỆ ✅</span>
+            </div>
+            <p class="text-xs text-slate-600">Săn Giải Sáng Tạo • Đậm chất Vật lý</p>
+          </button>
+
+          <button onclick="selectMechanism('suction')" id="mech-suction" class="mech-btn text-left p-3 rounded-xl border-2 border-slate-200 hover:border-red-400">
+            <div class="flex items-center justify-between mb-1">
+              <span class="font-extrabold text-sm text-red-700">4. Bơm Hút Trên Cao</span>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-red-100 text-red-700">VI PHẠM ❌</span>
+            </div>
+            <p class="text-xs text-red-600">CẤM (Điều 3) • Áp suất âm → KQ = 0</p>
+          </button>
+        </div>
+      </div>
+
+      <!-- Khung Canvas + Bảng điều khiển -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- Cột trái: HTML5 Canvas -->
+        <div class="lg:col-span-8 bg-white rounded-2xl p-3 sm:p-4 shadow-sm border border-sky-100">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <div class="flex items-center gap-2">
+              <span id="simStatusBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span> Đang chạy mô phỏng
+              </span>
+              <span id="pressureBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-sky-100 text-sky-800">
+                P ≥ P_khí quyển (Đẩy/Nâng)
+              </span>
+            </div>
+            <div class="text-xs font-semibold text-slate-500">
+              Nguồn: <span id="lblSourceWater" class="text-sky-700 font-bold">8.5 L</span> | Đích: <span id="lblTargetWater" class="text-emerald-600 font-bold">0.0 L</span>
+            </div>
+          </div>
+
+          <!-- Vùng chứa Canvas tự co giãn -->
+          <div id="canvasContainer" class="relative w-full h-[380px] sm:h-[460px] bg-gradient-to-b from-sky-50 to-slate-100 rounded-xl border border-sky-200 overflow-hidden">
+            <canvas id="simCanvas"></canvas>
+          </div>
+        </div>
+
+        <!-- Cột phải: Bảng điều khiển & Giải thích -->
+        <div class="lg:col-span-4 space-y-4">
+          <!-- Bảng điều khiển -->
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-sky-100 space-y-4">
+            <h3 class="font-extrabold text-slate-800 text-sm uppercase tracking-wide flex items-center gap-2">
+              <span>🎛️</span> Bảng Điều Khiển Mô Hình
+            </h3>
+
+            <!-- Nút bật tắt Motor -->
+            <div class="flex items-center gap-2">
+              <button onclick="toggleMotor()" id="btnToggleMotor" class="flex-1 py-3 px-4 rounded-xl font-extrabold text-sm text-white bg-emerald-600 hover:bg-emerald-700 shadow-md transition flex items-center justify-center gap-2">
+                <span>⚡</span> <span id="txtToggleMotor">TẮT MOTOR (ĐANG BẬT)</span>
+              </button>
+              <button onclick="resetSim()" class="py-3 px-3.5 rounded-xl font-bold text-sm text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 transition" title="Đặt lại mực nước">
+                🔄
+              </button>
+            </div>
+
+            <!-- Thanh trượt tốc độ RPM -->
+            <div>
+              <div class="flex justify-between text-xs font-bold text-slate-700 mb-1">
+                <span>Tốc độ Motor (RPM)</span>
+                <span id="rpmValue" class="text-sky-600">120 RPM</span>
+              </div>
+              <input type="range" id="rpmSlider" min="40" max="240" value="120" oninput="updateRPM(this.value)" class="w-full accent-sky-600 cursor-pointer" />
+              <div class="flex justify-between text-[11px] text-slate-400">
+                <span>Chậm (Lực khỏe)</span>
+                <span>Nhanh (Dễ văng)</span>
+              </div>
+            </div>
+
+            <!-- Tùy chọn riêng cho Băng tải gàu múc: Tấm chắn chống văng -->
+            <div id="splashGuardBox" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-200">
+              <label class="flex items-center justify-between cursor-pointer">
+                <div>
+                  <span class="font-bold text-xs text-amber-900 block">🛡️ Tấm chắn chống văng nước</span>
+                  <span class="text-[11px] text-amber-700">Thử tắt để thấy nước văng làm giảm H!</span>
+                </div>
+                <input type="checkbox" id="chkSplashGuard" checked onchange="toggleSplashGuard(this.checked)" class="w-5 h-5 accent-amber-600 rounded cursor-pointer" />
+              </label>
+            </div>
+
+            <!-- Nút châm thêm nước -->
+            <button onclick="refillSourceWater()" class="w-full py-2.5 px-4 rounded-xl font-bold text-xs sm:text-sm text-sky-700 bg-sky-50 hover:bg-sky-100 border border-sky-200 transition flex items-center justify-center gap-2">
+              <span>💧</span> Châm thêm nước vào chậu nguồn
+            </button>
+            <p class="text-[11px] text-slate-500 leading-relaxed">
+              * Lưu ý thi thật: Muốn châm thêm nước từ bình 10L, phải <b>TẮT MOTOR cho dừng hẳn</b> mới được đổ (đồng hồ vẫn chạy).
+            </p>
+          </div>
+
+          <!-- Khung giải thích chi tiết cơ cấu đang chọn -->
+          <div id="mechInfoCard" class="bg-white rounded-2xl p-4 shadow-sm border border-sky-100 space-y-3">
+            <!-- Nội dung được render tự động bằng JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- TAB 2: MUA GÌ & LÀM SAO?                                      -->
+    <!-- ============================================================ -->
+    <section id="tab2" class="tab-panel hidden space-y-6">
+      <!-- Phần 1: BTC Cấp vs Đội Tự Trang Bị -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-sky-200">
+          <h3 class="font-extrabold text-sky-800 text-base mb-3 flex items-center gap-2">
+            <span>🏛️</span> BTC Cung Cấp Tại Bàn Thi
+          </h3>
+          <ul class="space-y-2 text-sm text-slate-700">
+            <li class="flex items-start gap-2"><span class="text-sky-500 font-bold">✓</span> <b>10 lít nước nguồn</b> (đã cân sẵn $m_0$ chung cho cả khối).</li>
+            <li class="flex items-start gap-2"><span class="text-sky-500 font-bold">✓</span> <b>01 bàn học sinh cao 0,8 m</b> làm giá đặt chậu đích.</li>
+            <li class="flex items-start gap-2"><span class="text-sky-500 font-bold">✓</span> <b>02 viên pin AA mới</b> phát vào ngày thi (tối đa 3V).</li>
+            <li class="flex items-start gap-2"><span class="text-sky-500 font-bold">✓</span> <b>02 bình cân rỗng</b> đã trừ bì & <b>01 cân điện tử</b> chung cho khối.</li>
+          </ul>
+        </div>
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-emerald-200">
+          <h3 class="font-extrabold text-emerald-800 text-base mb-3 flex items-center gap-2">
+            <span>🎒</span> Đội Thi Tự Trang Bị
+          </h3>
+          <ul class="space-y-2 text-sm text-slate-700">
+            <li class="flex items-start gap-2"><span class="text-emerald-500 font-bold">✓</span> <b>01 chậu nguồn + 01 chậu đích</b> (đảm bảo miệng đích cao hơn mặt nước nguồn ban đầu đúng <b>0,6 m</b>).</li>
+            <li class="flex items-start gap-2"><span class="text-emerald-500 font-bold">✓</span> <b>Motor</b> (chọn loại 3V giảm tốc), <b>đế pin 2AA, dây nối, công tắc cơ</b>.</li>
+            <li class="flex items-start gap-2"><span class="text-emerald-500 font-bold">✓</span> <b>Cơ cấu truyền động & dẫn nước</b> (bánh răng, puli, dây đai, ống PVC, gàu múc... khuyến khích đồ tái chế).</li>
+            <li class="flex items-start gap-2"><span class="text-emerald-500 font-bold">✓</span> <b>Bọc chống nước trong suốt / dễ mở</b> cho motor và mạch điện.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Phần 2: Combo Mua Đồ Thực Chiến -->
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-sky-100">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
+          <div>
+            <h3 class="font-extrabold text-slate-800 text-lg flex items-center gap-2">
+              <span>🛒</span> Combo Mua Đồ Thực Chiến (Checklist Tương Tác)
+            </h3>
+            <p class="text-xs sm:text-sm text-slate-500">Chọn cơ cấu đội bạn định làm, tick vào những món đã có sẵn ở nhà để tính chi phí cần mua!</p>
+          </div>
+          <!-- Nút chuyển 3 combo -->
+          <div class="flex flex-wrap gap-2">
+            <button onclick="selectCombo('rope')" id="combo-btn-rope" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-sky-600 text-white shadow-sm">
+              1. Combo Bơm Dây (~95k)
+            </button>
+            <button onclick="selectCombo('bucket')" id="combo-btn-bucket" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-sky-50">
+              2. Combo Gàu Múc (~75k)
+            </button>
+            <button onclick="selectCombo('screw')" id="combo-btn-screw" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-sky-50">
+              3. Combo Trục Vít (~85k)
+            </button>
+          </div>
+        </div>
+
+        <!-- Bảng Checklist -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b-2 border-slate-100 text-xs uppercase text-slate-500">
+                <th class="py-2.5 px-2 w-10 text-center">Đã có</th>
+                <th class="py-2.5 px-3">Món đồ & Thông số chuẩn</th>
+                <th class="py-2.5 px-3">SL</th>
+                <th class="py-2.5 px-3">Nơi mua gợi ý</th>
+                <th class="py-2.5 px-3 text-right">Giá dự kiến</th>
+              </tr>
+            </thead>
+            <tbody id="shoppingListBody" class="divide-y divide-slate-100 text-sm">
+              <!-- Render bằng JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Thanh tổng kết chi phí -->
+        <div class="mt-4 p-4 rounded-xl bg-gradient-to-r from-sky-50 to-emerald-50 border border-sky-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="text-xs sm:text-sm text-slate-700">
+            <span class="font-bold text-emerald-700">♻️ Mẹo ăn 10/10 điểm Vật liệu (Giải Sáng Tạo):</span> Tận dụng tối đa chai nhựa PET, nắp chai, khung gỗ/ống nước cũ, dán keo gọn gàng sạch sẽ!
+          </div>
+          <div class="text-right shrink-0">
+            <span class="text-xs text-slate-500 block">Chi phí cần mua thêm:</span>
+            <span id="totalCostDisplay" class="text-xl font-black text-sky-700">95.000 đ</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Phần 3: Sơ Đồ Mạch Điện Chuẩn Luật (Tương Tác) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-8 bg-white rounded-2xl p-5 shadow-sm border border-sky-100">
+          <h3 class="font-extrabold text-slate-800 text-base sm:text-lg mb-1 flex items-center gap-2">
+            <span>⚡</span> Sơ Đồ Mạch Điện Chuẩn Luật (Bấm vào từng khối để xem mẹo)
+          </h3>
+          <p class="text-xs text-slate-500 mb-4">Toàn bộ hệ thống điện PHẢI lắp bên ngoài, nhìn thấy rõ, không giấu trong hộp kín.</p>
+
+          <!-- Sơ đồ các khối bấm được -->
+          <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3 py-4 px-2 bg-slate-50 rounded-xl border border-slate-200">
+            <button onclick="showCircuitTip('pin')" class="circuit-node px-3.5 py-3 rounded-xl bg-amber-100 hover:bg-amber-200 border-2 border-amber-400 text-center transition shadow-sm">
+              <div class="text-xl">🔋</div>
+              <div class="text-xs font-extrabold text-amber-900">2 Pin AA (3V)</div>
+              <div class="text-[10px] text-amber-700">BTC phát</div>
+            </button>
+            <span class="text-slate-400 font-black">→</span>
+            <button onclick="showCircuitTip('holder')" class="circuit-node px-3.5 py-3 rounded-xl bg-sky-100 hover:bg-sky-200 border-2 border-sky-400 text-center transition shadow-sm">
+              <div class="text-xl">📦</div>
+              <div class="text-xs font-extrabold text-sky-900">Đế Pin 2AA</div>
+              <div class="text-[10px] text-sky-700">Lò xo chắc</div>
+            </button>
+            <span class="text-slate-400 font-black">→</span>
+            <button onclick="showCircuitTip('wire')" class="circuit-node px-3.5 py-3 rounded-xl bg-indigo-100 hover:bg-indigo-200 border-2 border-indigo-400 text-center transition shadow-sm">
+              <div class="text-xl">〰️</div>
+              <div class="text-xs font-extrabold text-indigo-900">Dây Nối</div>
+              <div class="text-[10px] text-indigo-700">Lõi đồng to</div>
+            </button>
+            <span class="text-slate-400 font-black">→</span>
+            <button onclick="showCircuitTip('switch')" class="circuit-node px-3.5 py-3 rounded-xl bg-emerald-100 hover:bg-emerald-200 border-2 border-emerald-400 text-center transition shadow-sm">
+              <div class="text-xl">🔘</div>
+              <div class="text-xs font-extrabold text-emerald-900">Công Tắc Cơ</div>
+              <div class="text-[10px] text-emerald-700">Gạt ON/OFF</div>
+            </button>
+            <span class="text-slate-400 font-black">→</span>
+            <button onclick="showCircuitTip('motor')" class="circuit-node px-3.5 py-3 rounded-xl bg-cyan-100 hover:bg-cyan-200 border-2 border-cyan-400 text-center transition shadow-sm">
+              <div class="text-xl">⚙️</div>
+              <div class="text-xs font-extrabold text-cyan-900">Motor 3V</div>
+              <div class="text-[10px] text-cyan-700">Bọc trong suốt</div>
+            </button>
+          </div>
+
+          <!-- Hộp hiển thị mẹo linh kiện -->
+          <div id="circuitTipBox" class="mt-4 p-4 rounded-xl bg-sky-50 border border-sky-200 text-sm text-slate-700">
+            <b class="text-sky-800">💡 Mẹo chọn Motor 3V:</b> Tuyệt đối ưu tiên <b>Motor giảm tốc 3V</b> (như motor vàng TT trục đơn/đôi hoặc motor N20 3V tốc độ 100–200 RPM). Không dùng motor đồ chơi tốc độ cao (10.000 RPM) vì rất yếu, dễ đứng máy khi có tải nước!
+          </div>
+        </div>
+
+        <!-- Khung cảnh báo linh kiện TUYỆT ĐỐI CẤM -->
+        <div class="lg:col-span-4 bg-red-50 rounded-2xl p-5 shadow-sm border-2 border-red-200">
+          <h3 class="font-extrabold text-red-700 text-base mb-3 flex items-center gap-2">
+            <span>🚫</span> Linh Kiện TUYỆT ĐỐI CẤM
+          </h3>
+          <ul class="space-y-2.5 text-xs sm:text-sm text-red-800">
+            <li class="flex items-start gap-2"><span>❌</span> <span><b>Mạch tăng áp (Boost)</b>, mạch điều khiển (Arduino, PWM, relay...).</span></li>
+            <li class="flex items-start gap-2"><span>❌</span> <span><b>Tụ điện / Siêu tụ</b> nạp sẵn, pin dự phòng, ắc quy, module có pin ẩn.</span></li>
+            <li class="flex items-start gap-2"><span>❌</span> <span><b>Máy bơm thương mại</b> (bơm chìm mini, bơm hồ cá, bơm màng 3V mua sẵn).</span></li>
+            <li class="flex items-start gap-2"><span>❌</span> <span><b>Lò xo tích năng</b>, dây thun tích năng, hoặc quay tay hỗ trợ.</span></li>
+          </ul>
+          <div class="mt-4 p-2.5 rounded-lg bg-red-100 text-red-900 text-xs font-bold text-center">
+            Vi phạm bất kỳ mục nào trên → KQ = 0 ngay lập tức!
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- TAB 3: GIẢ LẬP TÍNH ĐIỂM & CHIẾN THUẬT                        -->
+    <!-- ============================================================ -->
+    <section id="tab3" class="tab-panel hidden space-y-6">
+      <!-- Công cụ mô phỏng công thức -->
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-sky-100">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-5">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-800 flex items-center gap-2">
+              <span>🧮</span> Giả Lập Công Thức Tính Điểm: <span class="text-sky-600 font-black">KQ = m_đích² / m_lấy</span>
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-500">Kéo thanh trượt để thấy vì sao <b>chống rơi vãi (H cao)</b> quan trọng không kém tốc độ bơm!</p>
+          </div>
+          <button onclick="loadSurpriseScenario()" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs sm:text-sm shadow-md transition shrink-0">
+            ⚡ Thử Tình Huống Bất Ngờ!
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Đội A -->
+          <div class="p-4 rounded-2xl bg-sky-50 border border-sky-200 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="font-extrabold text-sky-900 text-base">🔵 ĐỘI A (Của Bạn)</h3>
+              <span id="winnerBadgeA" class="hidden px-2.5 py-0.5 rounded-full text-xs font-black bg-emerald-500 text-white">🏆 THẮNG</span>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-bold text-slate-700 mb-1">
+                <span>Nước lấy khỏi nguồn (m_lấy)</span>
+                <span id="valALay" class="text-sky-700">3.000 g</span>
+              </div>
+              <input type="range" id="sliderALay" min="500" max="10000" step="100" value="3000" oninput="calcScores()" class="w-full accent-sky-600" />
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-bold text-slate-700 mb-1">
+                <span>Tỉ lệ nước rơi vãi ra ngoài (%)</span>
+                <span id="valALoss" class="text-red-600">5%</span>
+              </div>
+              <input type="range" id="sliderALoss" min="0" max="40" step="1" value="5" oninput="calcScores()" class="w-full accent-red-500" />
+            </div>
+            <div class="grid grid-cols-3 gap-2 pt-2 border-t border-sky-200 text-center">
+              <div class="bg-white rounded-xl p-2">
+                <span class="text-[11px] text-slate-500 block">m_đích</span>
+                <span id="resADich" class="font-extrabold text-sm text-slate-800">2.850 g</span>
+              </div>
+              <div class="bg-white rounded-xl p-2">
+                <span class="text-[11px] text-slate-500 block">Hiệu suất H</span>
+                <span id="resAH" class="font-extrabold text-sm text-emerald-600">95.0%</span>
+              </div>
+              <div class="bg-sky-600 text-white rounded-xl p-2 shadow-sm">
+                <span class="text-[11px] text-sky-100 block">KẾT QUẢ (KQ)</span>
+                <span id="resAKQ" class="font-black text-base">2.708 g</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Đội B -->
+          <div class="p-4 rounded-2xl bg-orange-50 border border-orange-200 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="font-extrabold text-orange-900 text-base">🟠 ĐỘI B (Đối Thủ)</h3>
+              <span id="winnerBadgeB" class="hidden px-2.5 py-0.5 rounded-full text-xs font-black bg-emerald-500 text-white">🏆 THẮNG</span>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-bold text-slate-700 mb-1">
+                <span>Nước lấy khỏi nguồn (m_lấy)</span>
+                <span id="valBLay" class="text-orange-700">5.000 g</span>
+              </div>
+              <input type="range" id="sliderBLay" min="500" max="10000" step="100" value="5000" oninput="calcScores()" class="w-full accent-orange-500" />
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-bold text-slate-700 mb-1">
+                <span>Tỉ lệ nước rơi vãi ra ngoài (%)</span>
+                <span id="valBLoss" class="text-red-600">30%</span>
+              </div>
+              <input type="range" id="sliderBLoss" min="0" max="40" step="1" value="30" oninput="calcScores()" class="w-full accent-red-500" />
+            </div>
+            <div class="grid grid-cols-3 gap-2 pt-2 border-t border-orange-200 text-center">
+              <div class="bg-white rounded-xl p-2">
+                <span class="text-[11px] text-slate-500 block">m_đích</span>
+                <span id="resBDich" class="font-extrabold text-sm text-slate-800">3.500 g</span>
+              </div>
+              <div class="bg-white rounded-xl p-2">
+                <span class="text-[11px] text-slate-500 block">Hiệu suất H</span>
+                <span id="resBH" class="font-extrabold text-sm text-amber-600">70.0%</span>
+              </div>
+              <div class="bg-orange-500 text-white rounded-xl p-2 shadow-sm">
+                <span class="text-[11px] text-orange-100 block">KẾT QUẢ (KQ)</span>
+                <span id="resBKQ" class="font-black text-base">2.450 g</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Biểu đồ cột so sánh trực quan -->
+        <div class="mt-5 p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+          <div class="text-xs font-bold text-slate-600 uppercase">So sánh trực quan Kết Quả (KQ)</div>
+          <div class="space-y-2.5">
+            <div>
+              <div class="flex justify-between text-xs font-bold mb-1">
+                <span class="text-sky-700">Đội A (Của Bạn)</span>
+                <span id="barTextA" class="text-sky-700">2.708 g</span>
+              </div>
+              <div class="w-full h-5 bg-slate-200 rounded-full overflow-hidden">
+                <div id="barFillA" class="h-full bg-gradient-to-r from-sky-500 to-blue-600 rounded-full transition-all duration-300" style="width: 54%"></div>
+              </div>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-bold mb-1">
+                <span class="text-orange-700">Đội B (Đối Thủ)</span>
+                <span id="barTextB" class="text-orange-700">2.450 g</span>
+              </div>
+              <div class="w-full h-5 bg-slate-200 rounded-full overflow-hidden">
+                <div id="barFillB" class="h-full bg-gradient-to-r from-orange-400 to-amber-500 rounded-full transition-all duration-300" style="width: 49%"></div>
+              </div>
+            </div>
+          </div>
+          <p id="scoreInsight" class="text-xs font-semibold text-emerald-700 bg-emerald-50 p-2.5 rounded-lg border border-emerald-200">
+            💡 Nhận xét: Dù Đội B lấy nước nhiều hơn hẳn (5.000g so với 3.000g), nhưng vì vãi 30% nên Đội A kín nước hơn đã GIÀNH CHIẾN THẮNG!
+          </p>
+        </div>
+      </div>
+
+      <!-- 4 Thẻ Mẹo Chiến Thuật Ăn Điểm Tối Đa -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-sky-100">
+          <div class="w-10 h-10 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center text-xl mb-3">🪣</div>
+          <h3 class="font-extrabold text-slate-800 mb-1.5">1. Chiến thuật chọn 2 cái chậu</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Chọn <b>chậu nguồn cao & đáy gọn</b> để mực nước luôn ngập sâu bộ phận lấy nước. Chọn <b>chậu đích miệng rộng & thành thấp</b> (khoảng 12–15 cm) để giảm độ cao nâng thực tế xuống mức tối thiểu mà vẫn đúng chuẩn miệng chậu đích cao <b>0,6 m</b> so với mặt nước ban đầu!
+          </p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-sky-100">
+          <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-xl mb-3">💧</div>
+          <h3 class="font-extrabold text-slate-800 mb-1.5">2. Chiến thuật "Cấp nước nhiều lần"</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Khi mực nước nguồn tụt sâu làm máy bơm yếu đi: Gạt công tắc <b>TẮT MOTOR cho dừng hẳn</b> → đổ thêm nước từ bình 10L vào chậu nguồn → bật máy lại. Nhớ: <b>KHÔNG chạm chậu/mô hình khi máy đang quay!</b>
+          </p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-sky-100">
+          <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl mb-3">♻️</div>
+          <h3 class="font-extrabold text-slate-800 mb-1.5">3. Tận dụng luật Bước 5</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Hết 5 phút, toàn bộ nước còn kẹt trong ống, máng, gàu sẽ được <b>đổ ngược lại chậu nguồn</b> nên KHÔNG bị tính là hao hụt! Chỉ nước văng ra sàn hoặc thấm vào vật liệu (vải, bìa) mới làm giảm H. Hãy dùng 100% vật liệu nhựa không thấm nước!
+          </p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-sky-100">
+          <div class="w-10 h-10 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center text-xl mb-3">🏆</div>
+          <h3 class="font-extrabold text-slate-800 mb-1.5">4. Bí kíp săn Giải Sáng Tạo (30 điểm)</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Một đội có thể nhận <b>CÙNG LÚC</b> giải xếp hạng & Giải Sáng Tạo (điều kiện: KQ > 0). Gồm: <b>10đ Ý tưởng</b> (cơ học hợp lý) + <b>10đ Vật liệu</b> (tái chế, gọn đẹp) + <b>10đ Thuyết trình</b> (giải thích đúng nguyên lý trong tối đa 2 phút tại bàn thi).
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- TAB 4: QUY TRÌNH 6 BƯỚC & LỖI TỬ THẦN                         -->
+    <!-- ============================================================ -->
+    <section id="tab4" class="tab-panel hidden space-y-6">
+      <!-- Timeline 6 bước -->
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-sky-100">
+        <h2 class="text-lg font-extrabold text-slate-800 mb-4 flex items-center gap-2">
+          <span>🏁</span> Quy Trình Thi Đấu Chính Thức (01 Lượt — 06 Bước)
+        </h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div class="p-4 rounded-xl bg-sky-50 border border-sky-200">
+            <span class="inline-block px-2.5 py-0.5 rounded-full bg-sky-600 text-white text-xs font-black mb-2">BƯỚC 1</span>
+            <h3 class="font-extrabold text-slate-800 text-sm mb-1">Kiểm Tra Kỹ Thuật</h3>
+            <p class="text-xs text-slate-600">BTC kiểm tra Điều 2 & 3 (mạch điện bên ngoài, không bơm hút, chậu đạt 0,6 m). Không đạt được sửa tối đa 5 phút.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-sky-50 border border-sky-200">
+            <span class="inline-block px-2.5 py-0.5 rounded-full bg-sky-600 text-white text-xs font-black mb-2">BƯỚC 2</span>
+            <h3 class="font-extrabold text-slate-800 text-sm mb-1">Chuẩn Bị</h3>
+            <p class="text-xs text-slate-600">Nhận 10 lít nước (đã cân sẵn $m_0$ chung cho cả khối) + 02 pin AA mới từ BTC để lắp vào mô hình.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-sky-50 border border-sky-200">
+            <span class="inline-block px-2.5 py-0.5 rounded-full bg-sky-600 text-white text-xs font-black mb-2">BƯỚC 3</span>
+            <h3 class="font-extrabold text-slate-800 text-sm mb-1">Lắp Đặt (≤ 5 phút)</h3>
+            <p class="text-xs text-slate-600">Lắp sản phẩm vào 2 chậu, đổ nước lần đầu vào chậu nguồn. <b>Không làm ướt chậu đích</b> hay mồi nước vào mô hình.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200">
+            <span class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-xs font-black mb-2">BƯỚC 4</span>
+            <h3 class="font-extrabold text-slate-800 text-sm mb-1">Vận Hành (5 phút)</h3>
+            <p class="text-xs text-slate-600">Bật motor. Không chạm mô hình/chậu/nước khi máy đang chạy. Muốn chỉnh/cấp nước phải tắt dừng hẳn. Được dừng sớm.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-amber-50 border border-amber-200">
+            <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-600 text-white text-xs font-black mb-2">BƯỚC 5</span>
+            <h3 class="font-extrabold text-slate-800 text-sm mb-1">Kết Thúc</h3>
+            <p class="text-xs text-slate-600">Chỉ tính nước đã rơi vào chậu đích. Nhấc mô hình, trút toàn bộ nước còn đọng trong ống/gàu/máng <b>trở lại chậu nguồn</b>.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-indigo-50 border border-indigo-200">
+            <span class="inline-block px-2.5 py-0.5 rounded-full bg-indigo-600 text-white text-xs font-black mb-2">BƯỚC 6</span>
+            <h3 class="font-extrabold text-slate-800 text-sm mb-1">Cân & Ký Phiếu</h3>
+            <p class="text-xs text-slate-600">Đổ nước đích vào bình 1 ($m_{\text{đích}}$), nước nguồn + dư vào bình 2 ($m_{\text{còn}}$). Cân trừ bì, tính KQ, đại diện đội ký xác nhận.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 Lỗi Tử Thần (Thẻ Đỏ) -->
+      <div class="bg-white rounded-2xl p-5 shadow-sm border-2 border-red-200">
+        <h2 class="text-lg font-extrabold text-red-700 mb-4 flex items-center gap-2">
+          <span>🟥</span> 4 Lỗi Tử Thần Khiến KQ = 0 Ngay Lập Tức!
+        </h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="p-4 rounded-xl bg-red-50 border border-red-200">
+            <div class="text-2xl mb-2">✋</div>
+            <h3 class="font-extrabold text-red-800 text-sm mb-1">Chạm Tay Khi Đang Chạy</h3>
+            <p class="text-xs text-red-700">Chạm vào bất kỳ phần nào của mô hình, nước hoặc 2 chậu khi motor chưa tắt dừng hẳn.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-red-50 border border-red-200">
+            <div class="text-2xl mb-2">💦</div>
+            <h3 class="font-extrabold text-red-800 text-sm mb-1">Gian Lận / Làm Ướt Đích</h3>
+            <p class="text-xs text-red-700">Làm ướt chậu đích trước khi thi, hắt nước, đổ nước dư từ mô hình vào chậu đích, hoặc đổ lẫn 2 bình cân.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-red-50 border border-red-200">
+            <div class="text-2xl mb-2">🚫</div>
+            <h3 class="font-extrabold text-red-800 text-sm mb-1">Dùng Bơm Hút / Bơm Mua Sẵn</h3>
+            <p class="text-xs text-red-700">Dùng nguyên lý hút chân không (áp suất âm) hoặc dùng máy bơm chìm/mini thương mại.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-red-50 border border-red-200">
+            <div class="text-2xl mb-2">🔋</div>
+            <h3 class="font-extrabold text-red-800 text-sm mb-1">Giấu Pin / Mạch Tăng Áp</h3>
+            <p class="text-xs text-red-700">Dùng nguồn ngoài 2 pin AA của BTC, dùng mạch tăng áp, tụ điện nạp sẵn, hoặc lò xo tích năng.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Checklist kiểm tra trước giờ G -->
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-sky-100">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <h2 class="text-lg font-extrabold text-slate-800 flex items-center gap-2">
+            <span>✅</span> Checklist Tự Kiểm Tra Trước Giờ G
+          </h2>
+          <span id="checklistProgress" class="text-xs font-extrabold px-3 py-1 rounded-full bg-sky-100 text-sky-800">
+            Hoàn thành: 0 / 6
+          </span>
+        </div>
+        <div class="space-y-2.5" id="preFlightChecklist">
+          <!-- Render bằng JS -->
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="bg-slate-900 text-slate-300 text-xs py-6 mt-8 border-t-4 border-amber-400">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-3 text-center">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/15 border border-amber-400/40 text-amber-300 font-bold">
+        <span>🛠️</span> Dự án cá nhân do học sinh tự tìm hiểu & dựng lên cho đội nhóm — KHÔNG PHẢI sản phẩm của BTC
+      </div>
+      <p class="max-w-3xl mx-auto text-slate-400 leading-relaxed">
+        <b>Miễn trừ trách nhiệm:</b> Mọi mô phỏng, tính toán và gợi ý trên web chỉ mang tính chất tham khảo, brainstorm cho vui. Tác giả không đại diện cho Ban Tổ Chức hay Tổ Vật Lý THPT Nguyễn Hữu Huân và không chịu trách nhiệm nếu có sai sót hay hiểu nhầm luật. Mọi quyết định cuối cùng luôn căn cứ theo <b>văn bản Thể lệ gốc và trọng tài của BTC</b>!
+      </p>
+      <div class="pt-1 flex flex-wrap items-center justify-center gap-3">
+        <button onclick="openDisclaimerModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold border border-slate-700 transition">
+          📜 Đọc kỹ trước khi tin =)
+        </button>
+        <button onclick="openFeedbackModal()" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold shadow-sm transition">
+          🕵️ Phát hiện lỗi sai? Bấm để góp ý / phản biện!
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== MODAL 1: ĐỌC KỸ TRƯỚC KHI TIN =) ==================== -->
+  <div id="disclaimerModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border-2 border-amber-300 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-lg font-black text-amber-800 flex items-center gap-2">
+          <span>📜</span> Đọc Kỹ Trước Khi Tin =)
+        </h3>
+        <button onclick="closeModal('disclaimerModal')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">✕</button>
+      </div>
+      <div class="space-y-3 text-sm text-slate-700 leading-relaxed">
+        <p>Chào anh em! Trước khi "chốt đơn" theo mấy thứ trên web này thì nhớ giúp mình 3 điều sau:</p>
+        <ul class="space-y-2 list-disc pl-5">
+          <li><b>Hàng tự chế 100%:</b> Web này do cá nhân học sinh tự đọc PDF thể lệ rồi code lên để minh họa trực quan cho đồng đội dễ hình dung cách làm, <b>hoàn toàn không thuộc Ban Tổ Chức</b> hay Tổ Vật Lý THPT Nguyễn Hữu Huân.</li>
+          <li><b>Miễn trừ mọi trách nhiệm:</b> Mình có thể hiểu nhầm ý luật, tính nhầm giá đồ hoặc mô phỏng hơi "ảo" so với thực tế ngoài đời. Mọi quyết định cuối cùng vẫn theo <b>bản Thể lệ chính thức và trọng tài của BTC</b> nha!</li>
+          <li><b>Tinh thần cởi mở:</b> Xem tham khảo cho vui, lấy ý tưởng brainstorm là chính. Nếu thấy chỗ nào sai sai hay cấn cấn thì cứ mạnh dạn phản biện, góp ý nhiệt tình để cả nhóm cùng sửa nhé =))</li>
+        </ul>
+      </div>
+      <div class="pt-2 flex justify-end">
+        <button onclick="closeModal('disclaimerModal')" class="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-extrabold text-sm shadow-sm transition">
+          Ok đã hiểu, chiến thôi! 🚀
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: GÓP Ý / PHẢN BIỆN LỖI SAI ==================== -->
+  <div id="feedbackModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border-2 border-sky-300 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-lg font-black text-sky-800 flex items-center gap-2">
+          <span>🕵️</span> Phát Hiện Lỗi Sai? Phản Biện Ngay!
+        </h3>
+        <button onclick="closeModal('feedbackModal')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">✕</button>
+      </div>
+      <div class="space-y-3 text-sm text-slate-700 leading-relaxed">
+        <p>Quá tuyệt vời! Tinh thần làm khoa học là phải biết nghi ngờ và kiểm chứng 😄</p>
+        <div class="p-3.5 rounded-xl bg-sky-50 border border-sky-200 space-y-1.5 text-xs sm:text-sm">
+          <p class="font-bold text-sky-900">Khi nghi ngờ web giải thích sai luật, hãy làm 2 bước:</p>
+          <p>1. Mở lại <b>file PDF Thể lệ gốc của BTC</b> (Điều 2, 3, 4, 5, 7) để đối chiếu từng chữ.</p>
+          <p>2. Chụp màn hình chỗ sai gửi thẳng vào <b>group chat của đội</b> (hoặc nhắn trực tiếp cho đứa code web này) để cùng tranh luận và cập nhật lại bản chuẩn nhất!</p>
+        </div>
+        <p class="text-xs text-slate-500 italic">* Nếu có điểm nào trong thể lệ gốc vẫn thấy mơ hồ, cả đội nên hỏi trực tiếp thầy/cô trong Ban Tổ Chức để chắc chắn 100% trước ngày thi nhé.</p>
+      </div>
+      <div class="pt-2 flex justify-end">
+        <button onclick="closeModal('feedbackModal')" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-sm transition">
+          Chốt kèo, để đi soi PDF gốc! 🔍
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT ==================== -->
+  <script>
+    // =========================================================================
+    // 0. QUẢN LÝ BANNER & MODAL MIỄN TRỪ TRÁCH NHIỆM
+    // =========================================================================
+    function toggleBanner() {
+      const full = document.getElementById('topDisclaimerBanner');
+      const mini = document.getElementById('collapsedDisclaimerBar');
+      full.classList.toggle('hidden');
+      mini.classList.toggle('hidden');
+    }
+
+    function openDisclaimerModal() {
+      document.getElementById('disclaimerModal').classList.remove('hidden');
+    }
+
+    function openFeedbackModal() {
+      document.getElementById('feedbackModal').classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    // Đóng modal khi bấm ra ngoài khung
+    ['disclaimerModal', 'feedbackModal'].forEach(id => {
+      document.getElementById(id).addEventListener('click', function (e) {
+        if (e.target === this) closeModal(id);
+      });
+    });
+
+    // =========================================================================
+    // 1. QUẢN LÝ CHUYỂN TAB
+    // =========================================================================
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-panel').forEach(el => el.classList.add('hidden'));
+      document.getElementById(tabId).classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('active');
+        btn.classList.add('text-slate-600', 'border-slate-200');
+      });
+      const activeBtn = document.getElementById('btn-' + tabId);
+      activeBtn.classList.add('active');
+      activeBtn.classList.remove('text-slate-600', 'border-slate-200');
+
+      if (tabId === 'tab1') {
+        resizeCanvas();
+      }
+    }
+
+    // =========================================================================
+    // 2. MÔ PHỎNG HTML5 CANVAS (TAB 1)
+    // =========================================================================
+    const canvas = document.getElementById('simCanvas');
+    const ctx = canvas.getContext('2d');
+    const canvasContainer = document.getElementById('canvasContainer');
+
+    // Trạng thái mô phỏng
+    const sim = {
+      mechanism: 'rope', // 'rope' | 'bucket' | 'screw' | 'suction'
+      motorOn: true,
+      rpm: 120,
+      splashGuard: true,
+      sourceLevel: 0.85, // 0.0 -> 1.0 (tương ứng 0 -> 10 Lít)
+      targetLevel: 0.05, // 0.0 -> 1.0
+      phase: 0,
+      particles: [],     // Hạt nước chảy / văng
+      lastTime: 0
+    };
+
+    // Dữ liệu giải thích từng cơ cấu
+    const mechData = {
+      rope: {
+        title: '1. Bơm Dây / Bơm Đĩa (Rope Pump)',
+        badge: 'HỢP LỆ ✅ • KHUYÊN DÙNG #1',
+        badgeClass: 'bg-emerald-100 text-emerald-700',
+        principle: 'Các đĩa tròn (nút cao su/xốp EVA) gắn trên dây đi lên trong ống PVC kín, nâng trực tiếp từng khoang nước từ đáy chậu nguồn lên miệng ống.',
+        pros: 'Hiệu suất H cực cao (95–99%) vì nước chạy trong ống kín không bị văng; lắp đặt siêu gọn.',
+        cons: 'Cần cắt đĩa vừa khít ống (nhỏ hơn lòng ống ~0,5–1mm) để không bị kẹt motor mà vẫn giữ được nước.',
+        tip: 'Dùng ống PVC phi 21, dây dù không thấm nước, motor giảm tốc 3V (100–150 RPM).'
+      },
+      bucket: {
+        title: '2. Băng Tải Gàu Múc (Bucket Elevator)',
+        badge: 'HỢP LỆ ✅ • DỄ LÀM NHẤT',
+        badgeClass: 'bg-emerald-100 text-emerald-700',
+        principle: 'Các gàu nhỏ (nắp chai/hộp nhựa) gắn trên dây đai múc nước ngập dưới đáy nguồn, kéo thẳng lên đỉnh rồi lật úp đổ vào máng.',
+        pros: 'Cực kỳ trực quan, dễ làm từ 100% đồ tái chế, không lo kẹt ma sát trong ống.',
+        cons: 'Dễ bị văng nước khi gàu lật nhanh và dây đai dễ trượt khi dính nước.',
+        tip: 'Nhớ gắn TẤM CHẮN CHỐNG VĂNG bằng vỏ chai nhựa trong ở đỉnh để hứng trọn 100% nước vào máng!'
+      },
+      screw: {
+        title: '3. Trục Vít Archimedes',
+        badge: 'HỢP LỆ ✅ • SĂN GIẢI SÁNG TẠO',
+        badgeClass: 'bg-emerald-100 text-emerald-700',
+        principle: 'Ống nhựa dẻo quấn xoắn ốc quanh lõi PVC đặt nghiêng. Khi quay, các khoang nước bị đẩy leo lên từng vòng xoắn từ đáy nguồn lên đích.',
+        pros: 'Đậm chất Vật lý cổ điển, cực dễ ghi điểm 10/10 Ý tưởng cho Giải Sáng Tạo, nước chảy êm.',
+        cons: 'Đặt nghiêng 35°–45° nên trục phải dài ~1m mới đạt độ cao 0,6m, khá nặng khi đầy nước.',
+        tip: 'Dùng ống nhựa dẻo nhỏ (phi 8–10mm) quấn quanh lõi PVC nhẹ, lắp bạc đạn ở 2 đầu trục để giảm ma sát.'
+      },
+      suction: {
+        title: '4. Bơm Hút Đặt Trên Cao',
+        badge: 'VI PHẠM ĐIỀU 3 ❌ • KQ = 0',
+        badgeClass: 'bg-red-100 text-red-700',
+        principle: 'Xi-lanh/cánh quạt đặt trên cao hút không khí tạo áp suất âm (P < P_khí quyển) để khí quyển đẩy nước leo lên ống.',
+        pros: 'KHÔNG ĐƯỢC PHÉP SỬ DỤNG TRONG CUỘC THI.',
+        cons: 'Bị loại ngay từ Bước 1 (Kiểm tra kỹ thuật) hoặc bị tính KQ = 0 điểm.',
+        tip: 'Quy tắc vàng: Bộ phận lấy nước (van nạp, gàu, đĩa, đầu vít) PHẢI nằm ngập dưới mặt nước chậu nguồn!'
+      }
+    };
+
+    function renderMechInfo() {
+      const d = mechData[sim.mechanism];
+      const card = document.getElementById('mechInfoCard');
+      card.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h4 class="font-extrabold text-slate-800 text-sm">${d.title}</h4>
+          <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${d.badgeClass}">${d.badge}</span>
+        </div>
+        <div class="space-y-2 text-xs text-slate-600 leading-relaxed">
+          <p><b class="text-slate-800">Nguyên lý:</b> ${d.principle}</p>
+          <p><b class="text-emerald-700">Ưu điểm:</b> ${d.pros}</p>
+          <p><b class="text-amber-700">Lưu ý:</b> ${d.cons}</p>
+          <div class="p-2.5 rounded-xl bg-sky-50 border border-sky-200 text-sky-900">
+            <b>💡 Mẹo chế tạo:</b> ${d.tip}
+          </div>
+        </div>
+      `;
+    }
+
+    function selectMechanism(type) {
+      sim.mechanism = type;
+      sim.particles = [];
+
+      // Cập nhật trạng thái nút
+      ['rope', 'bucket', 'screw', 'suction'].forEach(m => {
+        const btn = document.getElementById('mech-' + m);
+        btn.classList.remove('active', 'active-danger');
+      });
+      const activeBtn = document.getElementById('mech-' + type);
+      activeBtn.classList.add(type === 'suction' ? 'active-danger' : 'active');
+
+      // Hiện/ẩn tùy chọn tấm chắn cho Băng tải gàu múc
+      const sgBox = document.getElementById('splashGuardBox');
+      if (type === 'bucket') sgBox.classList.remove('hidden');
+      else sgBox.classList.add('hidden');
+
+      // Cập nhật nhãn áp suất
+      const pBadge = document.getElementById('pressureBadge');
+      if (type === 'suction') {
+        pBadge.textContent = 'P < P_khí quyển (ÁP SUẤT ÂM - CẤM!)';
+        pBadge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-red-100 text-red-700 animate-pulse-soft';
+      } else {
+        pBadge.textContent = 'P ≥ P_khí quyển (Đẩy/Nâng hợp lệ)';
+        pBadge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-sky-100 text-sky-800';
+      }
+
+      renderMechInfo();
+    }
+
+    function toggleMotor() {
+      sim.motorOn = !sim.motorOn;
+      const btn = document.getElementById('btnToggleMotor');
+      const txt = document.getElementById('txtToggleMotor');
+      const badge = document.getElementById('simStatusBadge');
+      if (sim.motorOn) {
+        btn.className = 'flex-1 py-3 px-4 rounded-xl font-extrabold text-sm text-white bg-emerald-600 hover:bg-emerald-700 shadow-md transition flex items-center justify-center gap-2';
+        txt.textContent = 'TẮT MOTOR (ĐANG BẬT)';
+        badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span> Đang chạy mô phỏng';
+        badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700';
+      } else {
+        btn.className = 'flex-1 py-3 px-4 rounded-xl font-extrabold text-sm text-white bg-slate-600 hover:bg-slate-700 shadow-md transition flex items-center justify-center gap-2';
+        txt.textContent = 'BẬT MOTOR (ĐANG TẮT)';
+        badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-slate-400"></span> Motor đã dừng';
+        badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-slate-200 text-slate-700';
+      }
+    }
+
+    function updateRPM(val) {
+      sim.rpm = parseInt(val, 10);
+      document.getElementById('rpmValue').textContent = sim.rpm + ' RPM';
+    }
+
+    function toggleSplashGuard(checked) {
+      sim.splashGuard = checked;
+    }
+
+    function refillSourceWater() {
+      sim.sourceLevel = Math.min(0.95, sim.sourceLevel + 0.35);
+    }
+
+    function resetSim() {
+      sim.sourceLevel = 0.85;
+      sim.targetLevel = 0.05;
+      sim.particles = [];
+    }
+
+    // Tự động điều chỉnh kích thước Canvas sắc nét (Retina/HiDPI)
+    let W = 700, H = 440;
+    function resizeCanvas() {
+      const rect = canvasContainer.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+      const dpr = window.devicePixelRatio || 1;
+      W = rect.width;
+      H = rect.height;
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resizeCanvas);
+
+    // Vẽ mũi tên phụ trợ
+    function drawArrow(x1, y1, x2, y2, color, lineWidth = 2) {
+      const head = 7;
+      const angle = Math.atan2(y2 - y1, x2 - x1);
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = lineWidth;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - head * Math.cos(angle - Math.PI / 6), y2 - head * Math.sin(angle - Math.PI / 6));
+      ctx.lineTo(x2 - head * Math.cos(angle + Math.PI / 6), y2 - head * Math.sin(angle + Math.PI / 6));
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Vòng lặp chính vẽ mô phỏng
+    function animate(timestamp) {
+      if (!sim.lastTime) sim.lastTime = timestamp;
+      const dt = Math.min(0.05, (timestamp - sim.lastTime) / 1000);
+      sim.lastTime = timestamp;
+
+      // Cập nhật pha quay và mực nước
+      const canPump = sim.motorOn && sim.sourceLevel > 0.12;
+      if (sim.motorOn) {
+        sim.phase += dt * (sim.rpm / 60) * 1.4;
+      }
+      if (canPump && sim.mechanism !== 'suction') {
+        const flowRate = (sim.rpm / 120) * 0.018 * dt;
+        sim.sourceLevel = Math.max(0.10, sim.sourceLevel - flowRate);
+        // Nếu là gàu múc và tắt tấm chắn -> mất 25% nước văng ra ngoài
+        const efficiency = (sim.mechanism === 'bucket' && !sim.splashGuard) ? 0.72 : 0.96;
+        sim.targetLevel = Math.min(0.92, sim.targetLevel + flowRate * efficiency);
+      }
+
+      // Cập nhật số hiển thị Lít
+      document.getElementById('lblSourceWater').textContent = (sim.sourceLevel * 10).toFixed(1) + ' L';
+      document.getElementById('lblTargetWater').textContent = (sim.targetLevel * 10).toFixed(1) + ' L';
+
+      // Xóa nền
+      ctx.clearRect(0, 0, W, H);
+
+      // Tọa độ chuẩn theo tỉ lệ màn hình
+      const floorY = H * 0.88;
+      const deskTopY = H * 0.44;
+      const deskX = W * 0.56;
+      const deskW = W * 0.40;
+
+      // Chậu nguồn (bên trái dưới sàn)
+      const srcX = W * 0.08;
+      const srcW = W * 0.28;
+      const srcH = H * 0.28;
+      const srcY = floorY - srcH;
+      const srcWaterH = srcH * sim.sourceLevel;
+      const srcWaterY = floorY - srcWaterH;
+
+      // Chậu đích (trên bàn)
+      const tgtW = W * 0.26;
+      const tgtH = H * 0.16;
+      const tgtX = deskX + (deskW - tgtW) * 0.55;
+      const tgtY = deskTopY - tgtH;
+      const tgtWaterH = tgtH * sim.targetLevel;
+      const tgtWaterY = deskTopY - tgtWaterH;
+
+      // 1. Vẽ sàn nhà & Bàn học sinh 0,8 m
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillRect(0, floorY, W, H - floorY);
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, floorY);
+      ctx.lineTo(W, floorY);
+      ctx.stroke();
+
+      // Chân bàn & mặt bàn
+      ctx.fillStyle = '#92400e';
+      ctx.fillRect(deskX, deskTopY, deskW, 12);
+      ctx.fillStyle = '#64748b';
+      ctx.fillRect(deskX + 12, deskTopY + 12, 8, floorY - deskTopY - 12);
+      ctx.fillRect(deskX + deskW - 20, deskTopY + 12, 8, floorY - deskTopY - 12);
+      ctx.fillStyle = '#475569';
+      ctx.font = 'bold 11px Inter, sans-serif';
+      ctx.fillText('Bàn BTC (0,8 m)', deskX + 26, deskTopY + 30);
+
+      // 2. Vẽ Chậu Nguồn + Nước
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.55)';
+      ctx.fillRect(srcX + 3, srcWaterY, srcW - 6, srcWaterH - 3);
+      // Sóng mặt nước nguồn
+      ctx.strokeStyle = '#0284c7';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(srcX + 3, srcWaterY);
+      ctx.lineTo(srcX + srcW - 3, srcWaterY);
+      ctx.stroke();
+      // Thành chậu nguồn
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(srcX, srcY);
+      ctx.lineTo(srcX, floorY);
+      ctx.lineTo(srcX + srcW, floorY);
+      ctx.lineTo(srcX + srcW, srcY);
+      ctx.stroke();
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 11px Inter, sans-serif';
+      ctx.fillText('Chậu nguồn', srcX + 6, floorY + 16);
+
+      // 3. Vẽ Chậu Đích + Nước
+      ctx.fillStyle = 'rgba(14, 165, 233, 0.65)';
+      ctx.fillRect(tgtX + 3, tgtWaterY, tgtW - 6, tgtWaterH - 2);
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(tgtX, tgtY);
+      ctx.lineTo(tgtX, deskTopY);
+      ctx.lineTo(tgtX + tgtW, deskTopY);
+      ctx.lineTo(tgtX + tgtW, tgtY);
+      ctx.stroke();
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 11px Inter, sans-serif';
+      ctx.fillText('Chậu đích', tgtX + 6, tgtY - 6);
+
+      // 4. Đường đo độ cao 0,6 m (từ mặt nước ban đầu chậu nguồn lên miệng chậu đích)
+      const initWaterY = floorY - srcH * 0.85;
+      const dimX = W * 0.48;
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(srcX + srcW, initWaterY);
+      ctx.lineTo(dimX + 10, initWaterY);
+      ctx.moveTo(tgtX, tgtY);
+      ctx.lineTo(dimX - 10, tgtY);
+      ctx.stroke();
+      ctx.restore();
+
+      drawArrow(dimX, (initWaterY + tgtY) / 2 - 14, dimX, tgtY + 2, '#d97706', 2);
+      drawArrow(dimX, (initWaterY + tgtY) / 2 + 14, dimX, initWaterY - 2, '#d97706', 2);
+      ctx.fillStyle = '#b45309';
+      ctx.font = 'bold 12px Inter, sans-serif';
+      ctx.fillText('0,6 m', dimX - 16, (initWaterY + tgtY) / 2 + 4);
+
+      // 5. Khối mạch điện bên ngoài nhìn thấy rõ (góc trên trái)
+      const elecX = 14, elecY = 14;
+      ctx.fillStyle = 'rgba(255,255,255,0.92)';
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(elecX, elecY, 215, 52, 10);
+      ctx.fill();
+      ctx.stroke();
+
+      // 2 Pin AA
+      ctx.fillStyle = '#f59e0b';
+      ctx.fillRect(elecX + 10, elecY + 14, 34, 24);
+      ctx.fillStyle = '#78350f';
+      ctx.fillRect(elecX + 44, elecY + 20, 4, 12);
+      ctx.fillStyle = '#fff';
+      ctx.font = 'bold 9px Inter, sans-serif';
+      ctx.fillText('3V AA', elecX + 13, elecY + 29);
+
+      // Dây nối + dòng điện chạy
+      ctx.strokeStyle = sim.motorOn ? '#10b981' : '#94a3b8';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(elecX + 48, elecY + 26);
+      ctx.lineTo(elecX + 95, elecY + 26);
+      ctx.moveTo(elecX + 128, elecY + 26);
+      ctx.lineTo(elecX + 165, elecY + 26);
+      ctx.stroke();
+
+      // Công tắc
+      ctx.fillStyle = sim.motorOn ? '#dcfce7' : '#f1f5f9';
+      ctx.strokeStyle = sim.motorOn ? '#16a34a' : '#64748b';
+      ctx.fillRect(elecX + 95, elecY + 14, 33, 24);
+      ctx.strokeRect(elecX + 95, elecY + 14, 33, 24);
+      ctx.fillStyle = sim.motorOn ? '#15803d' : '#475569';
+      ctx.font = 'bold 9px Inter, sans-serif';
+      ctx.fillText(sim.motorOn ? 'ON' : 'OFF', elecX + 103, elecY + 29);
+
+      // Motor icon
+      ctx.fillStyle = '#0284c7';
+      ctx.beginPath();
+      ctx.arc(elecX + 185, elecY + 26, 15, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.font = 'bold 9px Inter, sans-serif';
+      ctx.fillText('M', elecX + 181, elecY + 29);
+
+      // 6. VẼ TỪNG CƠ CẤU CỤ THỂ
+      const pipeX = srcX + srcW * 0.65;
+      const topY = tgtY - 26;
+      const botY = floorY - 18;
+
+      if (sim.mechanism === 'rope') {
+        drawRopePump(pipeX, topY, botY, tgtX, tgtY, canPump, dt);
+      } else if (sim.mechanism === 'bucket') {
+        drawBucketElevator(pipeX, topY, botY, tgtX, tgtY, canPump, dt);
+      } else if (sim.mechanism === 'screw') {
+        drawArchimedesScrew(srcX + srcW * 0.55, botY, tgtX + 10, tgtY - 8, canPump, dt);
+      } else if (sim.mechanism === 'suction') {
+        drawSuctionPump(pipeX, topY, botY, srcWaterY, tgtX, tgtY);
+      }
+
+      // Cập nhật & vẽ các hạt nước rơi/văng
+      updateAndDrawParticles(dt, floorY, tgtX, tgtW, tgtWaterY);
+
+      requestAnimationFrame(animate);
+    }
+
+    // --- CƠ CẤU 1: BƠM DÂY / BƠM ĐĨA ---
+    function drawRopePump(pipeX, topY, botY, tgtX, tgtY, canPump, dt) {
+      const pipeW = 18;
+      // Máng dẫn sang chậu đích
+      ctx.strokeStyle = '#0284c7';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(pipeX + pipeW / 2, topY + 14);
+      ctx.lineTo(tgtX + 20, tgtY - 4);
+      ctx.stroke();
+
+      // Ống PVC trong suốt
+      ctx.fillStyle = 'rgba(224, 242, 254, 0.7)';
+      ctx.strokeStyle = '#0369a1';
+      ctx.lineWidth = 2.5;
+      ctx.fillRect(pipeX - pipeW / 2, topY, pipeW, botY - topY);
+      ctx.strokeRect(pipeX - pipeW / 2, topY, pipeW, botY - topY);
+
+      // Puli trên (gắn motor) và Puli dưới (ngập đáy)
+      const pulleyR = 15;
+      const returnX = pipeX - pulleyR * 2;
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 2;
+      // Dây vòng khép kín
+      ctx.beginPath();
+      ctx.moveTo(pipeX, topY);
+      ctx.lineTo(pipeX, botY);
+      ctx.moveTo(returnX, topY);
+      ctx.lineTo(returnX, botY);
+      ctx.stroke();
+
+      // Vẽ 2 puli quay
+      [topY, botY].forEach(py => {
+        ctx.save();
+        ctx.translate(pipeX - pulleyR, py);
+        ctx.rotate(sim.phase * 3);
+        ctx.fillStyle = '#334155';
+        ctx.beginPath();
+        ctx.arc(0, 0, pulleyR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#94a3b8';
+        ctx.beginPath();
+        ctx.moveTo(-pulleyR + 3, 0);
+        ctx.lineTo(pulleyR - 3, 0);
+        ctx.moveTo(0, -pulleyR + 3);
+        ctx.lineTo(0, pulleyR - 3);
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      // Các đĩa đẩy đi lên trong ống + cột nước phía trên mỗi đĩa
+      const numDiscs = 6;
+      const span = botY - topY;
+      for (let i = 0; i < numDiscs; i++) {
+        const t = ((sim.phase * 0.45 + i / numDiscs) % 1);
+        // Nhánh đi lên trong ống
+        const yUp = botY - t * span;
+        if (canPump) {
+          ctx.fillStyle = 'rgba(14, 165, 233, 0.75)';
+          ctx.fillRect(pipeX - pipeW / 2 + 2, Math.max(topY + 2, yUp - 16), pipeW - 4, 14);
+        }
+        ctx.fillStyle = '#f97316';
+        ctx.fillRect(pipeX - pipeW / 2 + 1, yUp - 2, pipeW - 2, 5);
+
+        // Nhánh đi xuống bên ngoài
+        const yDown = topY + t * span;
+        ctx.fillStyle = '#f97316';
+        ctx.fillRect(returnX - 6, yDown - 2, 12, 4);
+      }
+
+      // Tạo dòng nước chảy vào chậu đích
+      if (canPump && Math.random() < 0.65) {
+        sim.particles.push({
+          x: tgtX + 20,
+          y: tgtY - 4,
+          vx: 15 + Math.random() * 20,
+          vy: 20 + Math.random() * 20,
+          splash: false
+        });
+      }
+    }
+
+    // --- CƠ CẤU 2: BĂNG TẢI GÀU MÚC ---
+    function drawBucketElevator(beltX, topY, botY, tgtX, tgtY, canPump, dt) {
+      const pulleyR = 16;
+      const leftX = beltX - pulleyR;
+      const rightX = beltX + pulleyR;
+
+      // Máng hứng sang chậu đích
+      ctx.strokeStyle = '#0284c7';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(rightX + 8, topY + 22);
+      ctx.lineTo(tgtX + 22, tgtY - 2);
+      ctx.stroke();
+
+      // Dây đai
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(leftX, topY);
+      ctx.lineTo(leftX, botY);
+      ctx.moveTo(rightX, topY);
+      ctx.lineTo(rightX, botY);
+      ctx.stroke();
+
+      // 2 Puli
+      [topY, botY].forEach(py => {
+        ctx.save();
+        ctx.translate(beltX, py);
+        ctx.rotate(sim.phase * 3);
+        ctx.fillStyle = '#475569';
+        ctx.beginPath();
+        ctx.arc(0, 0, pulleyR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.beginPath();
+        ctx.moveTo(-pulleyR + 3, 0);
+        ctx.lineTo(pulleyR - 3, 0);
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      // Các gàu múc
+      const numBuckets = 6;
+      const span = botY - topY;
+      for (let i = 0; i < numBuckets; i++) {
+        const t = ((sim.phase * 0.4 + i / numBuckets) % 1);
+        // Nhánh trái đi lên (chứa nước)
+        const yUp = botY - t * span;
+        ctx.fillStyle = '#fbbf24';
+        ctx.strokeStyle = '#b45309';
+        ctx.lineWidth = 1.5;
+        ctx.fillRect(leftX - 14, yUp - 6, 13, 11);
+        ctx.strokeRect(leftX - 14, yUp - 6, 13, 11);
+        if (canPump) {
+          ctx.fillStyle = '#0ea5e9';
+          ctx.fillRect(leftX - 12, yUp - 4, 9, 7);
+        }
+
+        // Nhánh phải đi xuống (gàu rỗng)
+        const yDown = topY + t * span;
+        ctx.fillStyle = '#fde68a';
+        ctx.fillRect(rightX + 1, yDown - 5, 13, 10);
+        ctx.strokeRect(rightX + 1, yDown - 5, 13, 10);
+      }
+
+      // Tấm chắn chống văng (nếu bật)
+      if (sim.splashGuard) {
+        ctx.strokeStyle = '#10b981';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(beltX, topY, pulleyR + 20, -Math.PI * 0.85, Math.PI * 0.15);
+        ctx.stroke();
+        ctx.fillStyle = '#047857';
+        ctx.font = 'bold 10px Inter, sans-serif';
+        ctx.fillText('Tấm chắn chống văng', beltX - 35, topY - pulleyR - 24);
+      }
+
+      // Hạt nước đổ vào máng hoặc văng ra ngoài
+      if (canPump && Math.random() < 0.7) {
+        if (!sim.splashGuard && Math.random() < 0.35) {
+          // Văng ra ngoài sàn!
+          sim.particles.push({
+            x: rightX + 5,
+            y: topY,
+            vx: 55 + Math.random() * 50,
+            vy: -30 + Math.random() * 20,
+            splash: true
+          });
+        } else {
+          // Rơi gọn vào chậu đích
+          sim.particles.push({
+            x: tgtX + 22,
+            y: tgtY - 2,
+            vx: 15 + Math.random() * 15,
+            vy: 20,
+            splash: false
+          });
+        }
+      }
+    }
+
+    // --- CƠ CẤU 3: TRỤC VÍT ARCHIMEDES ---
+    function drawArchimedesScrew(x1, y1, x2, y2, canPump, dt) {
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const len = Math.hypot(dx, dy);
+      const angle = Math.atan2(dy, dx);
+
+      ctx.save();
+      ctx.translate(x1, y1);
+      ctx.rotate(angle);
+
+      // Vỏ ống trong suốt
+      ctx.fillStyle = 'rgba(224, 242, 254, 0.75)';
+      ctx.strokeStyle = '#0284c7';
+      ctx.lineWidth = 2.5;
+      ctx.fillRect(0, -14, len, 28);
+      ctx.strokeRect(0, -14, len, 28);
+
+      // Lõi trục giữa
+      ctx.fillStyle = '#64748b';
+      ctx.fillRect(0, -3, len, 6);
+
+      // Các vòng xoắn & khoang nước di chuyển lên
+      const step = 28;
+      const offset = (sim.phase * 32) % step;
+      for (let x = offset; x < len - 10; x += step) {
+        if (canPump) {
+          ctx.fillStyle = 'rgba(14, 165, 233, 0.8)';
+          ctx.beginPath();
+          ctx.roundRect(x - 10, 2, 14, 10, 3);
+          ctx.fill();
+        }
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(x, -13);
+        ctx.lineTo(x + 10, 13);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      if (canPump && Math.random() < 0.6) {
+        sim.particles.push({
+          x: x2,
+          y: y2,
+          vx: 20 + Math.random() * 15,
+          vy: 15,
+          splash: false
+        });
+      }
+    }
+
+    // --- CƠ CẤU 4: BƠM HÚT ĐẶT TRÊN CAO (VI PHẠM) ---
+    function drawSuctionPump(pipeX, topY, botY, srcWaterY, tgtX, tgtY) {
+      const pipeW = 16;
+
+      // Ống hút nối từ trên cao xuống chậu nguồn
+      ctx.fillStyle = 'rgba(254, 202, 202, 0.75)';
+      ctx.strokeStyle = '#dc2626';
+      ctx.lineWidth = 2.5;
+      ctx.fillRect(pipeX - pipeW / 2, topY + 20, pipeW, botY - topY - 20);
+      ctx.strokeRect(pipeX - pipeW / 2, topY + 20, pipeW, botY - topY - 20);
+
+      // Cụm xi-lanh / cánh quạt đặt trên cao
+      ctx.fillStyle = '#ef4444';
+      ctx.strokeStyle = '#991b1b';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(pipeX - 24, topY - 12, 48, 34, 8);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#fff';
+      ctx.font = 'bold 10px Inter, sans-serif';
+      ctx.fillText('BƠM HÚT', pipeX - 21, topY + 9);
+
+      // Mũi tên áp suất khí quyển đè lên mặt nước nguồn
+      const pY = srcWaterY - 26;
+      drawArrow(pipeX - 38, pY, pipeX - 38, srcWaterY - 4, '#dc2626', 2.5);
+      drawArrow(pipeX + 38, pY, pipeX + 38, srcWaterY - 4, '#dc2626', 2.5);
+      ctx.fillStyle = '#b91c1c';
+      ctx.font = 'bold 10px Inter, sans-serif';
+      ctx.fillText('Áp suất khí quyển ép xuống', pipeX - 65, pY - 6);
+
+      // Nhãn vùng áp suất âm trong ống
+      ctx.fillStyle = '#dc2626';
+      ctx.font = 'bold 11px Inter, sans-serif';
+      ctx.fillText('P < P_khí quyển (HÚT)', pipeX + 14, (topY + srcWaterY) / 2);
+
+      // Đóng mộc đỏ VI PHẠM
+      ctx.save();
+      ctx.translate(W * 0.5, H * 0.42);
+      ctx.rotate(-0.18);
+      ctx.fillStyle = 'rgba(254, 242, 242, 0.92)';
+      ctx.strokeStyle = '#dc2626';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.roundRect(-135, -30, 270, 60, 10);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#dc2626';
+      ctx.font = '900 15px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('VI PHẠM ĐIỀU 3 - BỊ LOẠI', 0, -4);
+      ctx.font = 'bold 12px Inter, sans-serif';
+      ctx.fillText('NGUYÊN LÝ HÚT → KQ = 0 ĐIỂM', 0, 16);
+      ctx.restore();
+    }
+
+    // Cập nhật hạt nước rơi
+    function updateAndDrawParticles(dt, floorY, tgtX, tgtW, tgtWaterY) {
+      for (let i = sim.particles.length - 1; i >= 0; i--) {
+        const p = sim.particles[i];
+        p.vy += 320 * dt;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+
+        ctx.fillStyle = p.splash ? '#ef4444' : '#0ea5e9';
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.splash ? 3.5 : 3, 0, Math.PI * 2);
+        ctx.fill();
+
+        const hitTarget = !p.splash && p.x >= tgtX && p.x <= tgtX + tgtW && p.y >= tgtWaterY;
+        if (hitTarget || p.y >= floorY) {
+          sim.particles.splice(i, 1);
+        }
+      }
+    }
+
+    // =========================================================================
+    // 3. DANH SÁCH MUA SẮM & SƠ ĐỒ MẠCH ĐIỆN (TAB 2)
+    // =========================================================================
+    const combos = {
+      rope: [
+        { name: 'Motor giảm tốc 3V (Vàng TT trục đơn/đôi hoặc N20 100–200 RPM)', qty: '1 cái', place: 'Shopee / Linh kiện điện tử', price: 28000, checked: false },
+        { name: 'Đế pin 2AA (lò xo dày) + Công tắc gạt + Dây đồng 22AWG', qty: '1 bộ', place: 'Shopee / Tiệm điện', price: 15000, checked: false },
+        { name: 'Ống nhựa PVC phi 21 (dài ~1m) + Co nối làm máng xả', qty: '1 bộ', place: 'Tiệm điện nước gần nhà', price: 18000, checked: false },
+        { name: 'Tấm mút xốp EVA 5mm (cắt đĩa khít ống) + Dây dù mảnh không thấm nước', qty: '1 bộ', place: 'Nhà sách / Tiệm tạp hóa', price: 14000, checked: false },
+        { name: '2 Puli nhựa / Bánh xe đồ chơi + Khung đỡ (tận dụng ống PVC/gỗ cũ)', qty: '1 bộ', place: 'Shopee / Tái chế tại nhà', price: 20000, checked: false }
+      ],
+      bucket: [
+        { name: 'Motor giảm tốc 3V (Vàng TT hoặc N20 100–150 RPM)', qty: '1 cái', place: 'Shopee / Linh kiện điện tử', price: 28000, checked: false },
+        { name: 'Đế pin 2AA + Công tắc gạt + Dây nối lõi đồng', qty: '1 bộ', place: 'Shopee / Tiệm điện', price: 15000, checked: false },
+        { name: 'Dây đai cao su / Dây curoa GT2 + 2 Puli (chống trượt khi ướt)', qty: '1 bộ', place: 'Shopee / Linh kiện DIY', price: 22000, checked: false },
+        { name: 'Nắp chai nước suối (làm 10–15 gàu múc) + Chai PET làm tấm chắn chống văng', qty: '15 cái', place: 'Tái chế tại nhà (0đ!)', price: 0, checked: true },
+        { name: 'Keo nến / Dây rút nhựa cố định khung', qty: '1 ít', place: 'Tiệm tạp hóa', price: 10000, checked: false }
+      ],
+      screw: [
+        { name: 'Motor giảm tốc 3V lực kéo khỏe (N20 60–100 RPM hoặc TT giảm tốc)', qty: '1 cái', place: 'Shopee / Linh kiện điện tử', price: 32000, checked: false },
+        { name: 'Đế pin 2AA + Công tắc gạt + Dây nối', qty: '1 bộ', place: 'Shopee / Tiệm điện', price: 15000, checked: false },
+        { name: 'Ống nhựa dẻo trong suốt phi 8–10mm (dài ~3m để quấn xoắn ốc)', qty: '3 mét', place: 'Tiệm điện nước', price: 18000, checked: false },
+        { name: 'Ống PVC phi 34/42 (dài ~1m) làm lõi trục + 2 bạc đạn mini giảm ma sát', qty: '1 bộ', place: 'Tiệm điện nước / Shopee', price: 20000, checked: false }
+      ]
+    };
+
+    let currentCombo = 'rope';
+
+    function selectCombo(key) {
+      currentCombo = key;
+      ['rope', 'bucket', 'screw'].forEach(k => {
+        const btn = document.getElementById('combo-btn-' + k);
+        if (k === key) {
+          btn.className = 'px-3.5 py-2 rounded-xl text-xs font-bold bg-sky-600 text-white shadow-sm';
+        } else {
+          btn.className = 'px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-sky-50';
+        }
+      });
+      renderShoppingList();
+    }
+
+    function toggleItemChecked(idx) {
+      combos[currentCombo][idx].checked = !combos[currentCombo][idx].checked;
+      renderShoppingList();
+    }
+
+    function renderShoppingList() {
+      const tbody = document.getElementById('shoppingListBody');
+      const items = combos[currentCombo];
+      let total = 0;
+      tbody.innerHTML = items.map((item, idx) => {
+        if (!item.checked) total += item.price;
+        return `
+          <tr class="${item.checked ? 'bg-slate-50 text-slate-400 line-through' : 'hover:bg-sky-50/50'} transition">
+            <td class="py-3 px-2 text-center">
+              <input type="checkbox" ${item.checked ? 'checked' : ''} onchange="toggleItemChecked(${idx})" class="w-4 h-4 accent-emerald-600 cursor-pointer rounded" />
+            </td>
+            <td class="py-3 px-3 font-semibold ${item.checked ? 'text-slate-400' : 'text-slate-800'}">${item.name}</td>
+            <td class="py-3 px-3 whitespace-nowrap text-xs">${item.qty}</td>
+            <td class="py-3 px-3 text-xs">${item.place}</td>
+            <td class="py-3 px-3 text-right font-bold whitespace-nowrap ${item.price === 0 ? 'text-emerald-600' : ''}">
+              ${item.price === 0 ? '0 đ (Tái chế)' : item.price.toLocaleString('vi-VN') + ' đ'}
+            </td>
+          </tr>
+        `;
+      }).join('');
+      document.getElementById('totalCostDisplay').textContent = total.toLocaleString('vi-VN') + ' đ';
+    }
+
+    // Mẹo sơ đồ mạch điện
+    const circuitTips = {
+      pin: '<b class="text-amber-800">🔋 2 Pin AA (3V):</b> BTC sẽ phát 2 pin mới vào ngày thi. Ở nhà, hãy test thử bằng cả <b>pin Con Ó rẻ tiền</b> lẫn pin Alkaline để chắc chắn máy không bị đứng khi gặp pin yếu!',
+      holder: '<b class="text-sky-800">📦 Đế pin 2AA:</b> Chọn loại có lò xo dày, ép chặt 2 đầu pin. Đế pin lỏng sẽ làm tăng điện trở tiếp xúc, sụt áp khiến motor yếu hẳn đi.',
+      wire: '<b class="text-indigo-800">〰️ Dây nối:</b> Dùng dây lõi đồng to vừa phải (22AWG), cắt ngắn gọn vừa đủ và <b>hàn thiếc chắc chắn</b> (tránh chỉ xoắn tay dễ tuột khi máy rung).',
+      switch: '<b class="text-emerald-800">🔘 Công tắc cơ đơn giản:</b> Gắn công tắc ở vị trí dễ gạt bên ngoài để khi cần dừng máy (chỉnh mô hình hoặc châm nước) có thể tắt dứt khoát ngay lập tức.',
+      motor: '<b class="text-cyan-800">⚙️ Motor 3V & Chống nước:</b> Ưu tiên <b>Motor giảm tốc 3V</b> (TT vàng / N20). Bọc chống nước bằng túi zip hoặc hộp nhựa <b>trong suốt, dễ mở</b> để BTC kiểm tra.'
+    };
+
+    function showCircuitTip(part) {
+      document.getElementById('circuitTipBox').innerHTML = circuitTips[part];
+    }
+
+    // =========================================================================
+    // 4. GIẢ LẬP TÍNH ĐIỂM (TAB 3)
+    // =========================================================================
+    function calcScores() {
+      const aLay = parseInt(document.getElementById('sliderALay').value, 10);
+      const aLoss = parseInt(document.getElementById('sliderALoss').value, 10);
+      const bLay = parseInt(document.getElementById('sliderBLay').value, 10);
+      const bLoss = parseInt(document.getElementById('sliderBLoss').value, 10);
+
+      document.getElementById('valALay').textContent = aLay.toLocaleString('vi-VN') + ' g';
+      document.getElementById('valALoss').textContent = aLoss + '%';
+      document.getElementById('valBLay').textContent = bLay.toLocaleString('vi-VN') + ' g';
+      document.getElementById('valBLoss').textContent = bLoss + '%';
+
+      const aDich = Math.round(aLay * (1 - aLoss / 100));
+      const aH = aDich / aLay;
+      const aKQ = Math.round((aDich * aDich) / aLay);
+
+      const bDich = Math.round(bLay * (1 - bLoss / 100));
+      const bH = bDich / bLay;
+      const bKQ = Math.round((bDich * bDich) / bLay);
+
+      document.getElementById('resADich').textContent = aDich.toLocaleString('vi-VN') + ' g';
+      document.getElementById('resAH').textContent = (aH * 100).toFixed(1) + '%';
+      document.getElementById('resAKQ').textContent = aKQ.toLocaleString('vi-VN') + ' g';
+
+      document.getElementById('resBDich').textContent = bDich.toLocaleString('vi-VN') + ' g';
+      document.getElementById('resBH').textContent = (bH * 100).toFixed(1) + '%';
+      document.getElementById('resBKQ').textContent = bKQ.toLocaleString('vi-VN') + ' g';
+
+      // Cập nhật biểu đồ cột
+      const maxKQ = Math.max(aKQ, bKQ, 1000);
+      document.getElementById('barFillA').style.width = Math.round((aKQ / maxKQ) * 100) + '%';
+      document.getElementById('barFillB').style.width = Math.round((bKQ / maxKQ) * 100) + '%';
+      document.getElementById('barTextA').textContent = aKQ.toLocaleString('vi-VN') + ' g';
+      document.getElementById('barTextB').textContent = bKQ.toLocaleString('vi-VN') + ' g';
+
+      // Badge người thắng
+      const winA = document.getElementById('winnerBadgeA');
+      const winB = document.getElementById('winnerBadgeB');
+      const insight = document.getElementById('scoreInsight');
+      winA.classList.add('hidden');
+      winB.classList.add('hidden');
+
+      if (aKQ > bKQ) {
+        winA.classList.remove('hidden');
+        insight.textContent = `🏆 Đội A thắng với KQ = ${aKQ.toLocaleString('vi-VN')} g (hơn Đội B ${(aKQ - bKQ).toLocaleString('vi-VN')} g). Chống rơi vãi tốt giúp điểm KQ tăng vọt!`;
+      } else if (bKQ > aKQ) {
+        winB.classList.remove('hidden');
+        insight.textContent = `🟠 Đội B thắng với KQ = ${bKQ.toLocaleString('vi-VN')} g (hơn Đội A ${(bKQ - aKQ).toLocaleString('vi-VN')} g). Hãy thử giảm tỉ lệ rơi vãi của Đội A xuống!`;
+      } else {
+        insight.textContent = `🤝 Hai đội bằng điểm KQ (${aKQ.toLocaleString('vi-VN')} g)! Theo luật, đội nào có m_đích lớn hơn sẽ xếp trên.`;
+      }
+    }
+
+    function loadSurpriseScenario() {
+      document.getElementById('sliderALay').value = 3000;
+      document.getElementById('sliderALoss').value = 5;
+      document.getElementById('sliderBLay').value = 5000;
+      document.getElementById('sliderBLoss').value = 30;
+      calcScores();
+    }
+
+    // =========================================================================
+    // 5. CHECKLIST TRƯỚC GIỜ G (TAB 4)
+    // =========================================================================
+    const preFlightItems = [
+      'Đã đo thử: Miệng chậu đích cao hơn mặt nước ban đầu chậu nguồn đúng 0,6 m (nên dư 1–2 cm dự phòng).',
+      'Toàn bộ hệ thống điện (đế pin, dây, công tắc, motor) lắp bên ngoài, vỏ chống nước trong suốt/dễ mở.',
+      'Bộ phận lấy nước (đĩa/gàu/đầu vít) đặt ngập sát đáy chậu nguồn, đảm bảo 100% nguyên lý Nâng/Đẩy.',
+      'Đã lau khô cong chậu đích và mang theo khăn khô dự phòng.',
+      'Đã tập lắp đặt toàn bộ mô hình từ trạng thái tháo rời trong dưới 3 phút (giới hạn 5 phút).',
+      'Đã chuẩn bị bài thuyết trình 90 giây (tối đa 2 phút) giải thích nguyên lý để săn Giải Sáng Tạo.'
+    ];
+    let preFlightState = new Array(preFlightItems.length).fill(false);
+    try {
+      const saved = localStorage.getItem('cbdn_preflight_v1');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length === preFlightItems.length) {
+          preFlightState = parsed;
+        }
+      }
+    } catch (e) {}
+
+    function renderPreFlight() {
+      const container = document.getElementById('preFlightChecklist');
+      let done = 0;
+      container.innerHTML = preFlightItems.map((text, idx) => {
+        if (preFlightState[idx]) done++;
+        return `
+          <label class="flex items-start gap-3 p-3 rounded-xl border ${preFlightState[idx] ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-slate-50 border-slate-200 text-slate-700'} cursor-pointer transition hover:border-sky-300">
+            <input type="checkbox" ${preFlightState[idx] ? 'checked' : ''} onchange="togglePreFlight(${idx})" class="mt-0.5 w-4 h-4 accent-emerald-600 rounded cursor-pointer shrink-0" />
+            <span class="text-xs sm:text-sm font-medium">${text}</span>
+          </label>
+        `;
+      }).join('');
+      document.getElementById('checklistProgress').textContent = `Hoàn thành: ${done} / ${preFlightItems.length}`;
+    }
+
+    function togglePreFlight(idx) {
+      preFlightState[idx] = !preFlightState[idx];
+      try {
+        localStorage.setItem('cbdn_preflight_v1', JSON.stringify(preFlightState));
+      } catch (e) {}
+      renderPreFlight();
+    }
+
+    // =========================================================================
+    // KHỞI TẠO KHI TẢI TRANG
+    // =========================================================================
+    window.onload = function () {
+      resizeCanvas();
+      renderMechInfo();
+      renderShoppingList();
+      calcScores();
+      renderPreFlight();
+      requestAnimationFrame(animate);
+    };
+  </script>
+</body>
+</html>
